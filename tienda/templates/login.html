@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Iniciar Sesión | SportCore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow border-0 rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-trophy-fill text-success fs-1"></i>
+                    <h3 class="fw-bold mt-2 mb-1">Bienvenido</h3>
+                    <p class="text-muted small">Inicia sesión en tu cuenta SportCore</p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Correo electrónico</label>
+                        <input type="email" name="correo" class="form-control" placeholder="tu@correo.com" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold">Contraseña</label>
+                        <input type="password" name="contrasena" class="form-control" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100 fw-semibold py-2">Ingresar</button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top small">
+                    <p class="mb-2">¿Aún no tienes cuenta? <a href="{% url 'registro' %}" class="text-success fw-semibold text-decoration-none">Regístrate aquí</a></p>
+                    <a href="{% url 'inicio' %}" class="text-muted text-decoration-none"><i class="bi bi-arrow-left"></i> Volver a la tienda</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

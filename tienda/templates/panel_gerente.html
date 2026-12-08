@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}Panel Gerente | SportCore{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3 text-center">
+            <small class="text-muted">Ingresos Totales Acumulados</small>
+            <h3 class="fw-bold text-success mb-0">${{ ingresos }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3 text-center">
+            <small class="text-muted">Campañas Activas</small>
+            <h3 class="fw-bold mb-0">{{ campanas|length }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3 text-center">
+            <small class="text-muted">Trámites Postventa</small>
+            <h3 class="fw-bold mb-0">{{ garantias|length }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark text-white fw-bold">Nueva Campaña de Marketing</div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'crear_campana' %}">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Nombre de campaña</label>
+                        <input type="text" name="nombre_campana" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Segmento objetivo</label>
+                        <input type="text" name="segmento_objetivo" class="form-control form-control-sm" placeholder="Ej. Running y Fitness" required>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Código cupón</label>
+                            <input type="text" name="codigo_cupon" class="form-control form-control-sm text-uppercase" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">% Descuento</label>
+                            <input type="number" step="0.01" name="porcentaje_descuento" class="form-control form-control-sm" value="15" required>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Puntos req.</label>
+                            <input type="number" name="puntos_requeridos" class="form-control form-control-sm" value="0">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Píxel analítica</label>
+                            <input type="text" name="pixel_analitica" class="form-control form-control-sm" placeholder="PX-2026">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Lanzar Campaña</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold">Aprobación de Devoluciones y Garantías</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Cliente</th>
+                            <th>Trámite</th>
+                            <th>Motivo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for g in garantias %}
+                        <tr>
+                            <td class="fw-semibold">{{ g.id_venta.folio_ticket }}</td>
+                            <td class="small">{{ g.id_cliente.nombre }}</td>
+                            <td><span class="badge bg-info text-dark">{{ g.tipo_tramite }}</span></td>
+                            <td class="small">{{ g.motivo }}</td>
+                            <td>
+                                <form method="POST" action="{% url 'actualizar_garantia' %}" class="d-flex gap-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="id_solicitud" value="{{ g.id_solicitud }}">
+                                    <select name="estado" class="form-select form-select-sm">
+                                        <option value="Pendiente" {% if g.estado == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+                                        <option value="Aprobada" {% if g.estado == 'Aprobada' %}selected{% endif %}>Aprobada</option>
+                                        <option value="Rechazada" {% if g.estado == 'Rechazada' %}selected{% endif %}>Rechazada</option>
+                                        <option value="Concluida" {% if g.estado == 'Concluida' %}selected{% endif %}>Concluida</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-outline-dark btn-sm">Guardar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Campañas Vigentes y Últimas Ventas</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    {% for c in campanas %}
+                    <span class="badge bg-dark me-2 p-2">
+                        {{ c.nombre_campana }} | Cupón: <strong>{{ c.codigo_cupon }}</strong> (-{{ c.porcentaje_descuento }}% / {{ c.puntos_requeridos }} pts)
+                    </span>
+                    {% endfor %}
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Folio</th>
+                                <th>Producto</th>
+                                <th>Cliente</th>
+                                <th>Pago</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for v in ventas %}
+                            <tr>
+                                <td class="fw-semibold">{{ v.folio_ticket }}</td>
+                                <td class="small">{{ v.id_producto.nombre_producto }} (x{{ v.cantidad }})</td>
+                                <td class="small">{{ v.id_cliente.nombre }}</td>
+                                <td class="small">{{ v.tipo_pago }}</td>
+                                <td class="fw-bold text-success">${{ v.total }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

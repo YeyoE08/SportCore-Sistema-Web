@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}Panel Administrador | SportCore{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <small class="text-muted">Empleados</small>
+            <h3 class="fw-bold mb-0">{{ empleados|length }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <small class="text-muted">Clientes Registrados</small>
+            <h3 class="fw-bold mb-0">{{ clientes|length }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <small class="text-muted">Ventas Totales</small>
+            <h3 class="fw-bold mb-0">{{ total_ventas }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <small class="text-muted">Productos en Catálogo</small>
+            <h3 class="fw-bold mb-0">{{ productos_count }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark text-white fw-bold">Registrar Nuevo Empleado</div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'gestionar_empleado' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="nuevo">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Nombre completo</label>
+                        <input type="text" name="nombre" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Correo electrónico</label>
+                        <input type="email" name="correo_electronico" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Contraseña inicial</label>
+                        <input type="text" name="contrasena" class="form-control form-control-sm" value="123456" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Cargo / Rol</label>
+                        <select name="cargo" class="form-select form-select-sm">
+                            <option value="Vendedor">Vendedor</option>
+                            <option value="Almacenista">Almacenista</option>
+                            <option value="Gerente">Gerente</option>
+                            <option value="Administrador">Administrador</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Horario asignado</label>
+                        <input type="text" name="horario_asignado" class="form-control form-control-sm" value="Matutino (09:00 - 17:00)">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Guardar Empleado</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold">Control de Personal y Accesos</div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Cargo</th>
+                            <th>Horario</th>
+                            <th>Pts</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for emp in empleados %}
+                        <tr>
+                            <td class="fw-semibold">{{ emp.nombre }}</td>
+                            <td class="small">{{ emp.correo_electronico }}</td>
+                            <td><span class="badge bg-secondary">{{ emp.cargo }}</span></td>
+                            <td class="small">{{ emp.horario_asignado }}</td>
+                            <td>{{ emp.puntos_empleado }}</td>
+                            <td>
+                                <form method="POST" action="{% url 'gestionar_empleado' %}" class="d-flex gap-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="accion" value="estado">
+                                    <input type="hidden" name="id_empleado" value="{{ emp.id_empleado }}">
+                                    <select name="estado" class="form-select form-select-sm">
+                                        <option value="Activo" {% if emp.estado == 'Activo' %}selected{% endif %}>Activo</option>
+                                        <option value="Inactivo" {% if emp.estado == 'Inactivo' %}selected{% endif %}>Inactivo</option>
+                                        <option value="Suspendido" {% if emp.estado == 'Suspendido' %}selected{% endif %}>Suspendido</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-outline-dark btn-sm">OK</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Bitácora Global de Reportes y Seguridad</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Área</th>
+                            <th>Tipo</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rep in reportes %}
+                        <tr>
+                            <td>{{ rep.id_reporte }}</td>
+                            <td class="small">{{ rep.area_afectada }}</td>
+                            <td><span class="badge bg-info text-dark">{{ rep.tipo_reporte }}</span></td>
+                            <td class="small">{{ rep.descripcion }}</td>
+                            <td>
+                                <span class="badge {% if rep.estado == 'Resuelto' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                    {{ rep.estado }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if rep.estado != 'Resuelto' %}
+                                <form method="POST" action="{% url 'gestionar_reporte' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="accion" value="resolver">
+                                    <input type="hidden" name="id_reporte" value="{{ rep.id_reporte }}">
+                                    <button type="submit" class="btn btn-success btn-sm">Resolver</button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted small">Cerrado</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

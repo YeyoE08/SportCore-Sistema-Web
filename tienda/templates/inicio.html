@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}SportCore | Equipamiento y Ropa Deportiva{% endblock %}
+
+{% block content %}
+<div class="hero-sport p-4 p-md-5 mb-4 shadow">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="badge bg-success mb-2 px-3 py-2">TEMPORADA 2026 • ENVÍO NACIONAL</span>
+            <h1 class="display-5 fw-bold mb-3">Equipa tu máximo rendimiento deportivo</h1>
+            <p class="lead text-white-50 mb-4">
+                Calzado técnico, balones oficiales, equipamiento de gimnasio y accesorios con garantía directa y hasta 12 Meses Sin Intereses.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="#catalogo" class="btn btn-success btn-lg fw-semibold px-4">Explorar Catálogo</a>
+                {% if not request.session.rol %}
+                <a href="{% url 'registro' %}" class="btn btn-outline-light btn-lg px-4">Únete y gana 50 pts</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-4 text-center d-none d-lg-block">
+            <i class="bi bi-lightning-charge-fill text-success" style="font-size: 7rem;"></i>
+        </div>
+    </div>
+</div>
+
+{% if campanas %}
+<div class="mb-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-tags-fill text-success me-2"></i>Promociones y Cupones Activos</h5>
+    <div class="row g-3">
+        {% for c in campanas %}
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm bg-white h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-dark mb-1">{{ c.segmento_objetivo }}</span>
+                        <h6 class="fw-bold mb-1">{{ c.nombre_campana }}</h6>
+                        <small class="text-muted">Requiere {{ c.puntos_requeridos }} puntos de lealtad</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="d-block fs-4 fw-bold text-success">-{{ c.porcentaje_descuento }}%</span>
+                        <span class="badge bg-light text-dark border">Cupón: {{ c.codigo_cupon }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div id="catalogo" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pt-2">
+    <h4 class="fw-bold mb-0">Catálogo de Productos</h4>
+    <div class="d-flex flex-wrap gap-1">
+        <a href="{% url 'inicio' %}#catalogo" class="btn btn-sm {% if not categoria_activa %}btn-dark{% else %}btn-outline-dark{% endif %}">Todos</a>
+        {% for cat in categorias %}
+        <a href="?categoria={{ cat }}#catalogo" class="btn btn-sm {% if categoria_activa == cat %}btn-dark{% else %}btn-outline-dark{% endif %}">{{ cat }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for p in productos %}
+    <div class="col-sm-6 col-lg-4">
+        <div class="card product-card border-0 shadow-sm h-100 bg-white">
+            <div class="product-banner">
+                {% if p.categoria_deportiva == 'Fútbol' %}
+                    <i class="bi bi-dribbble"></i>
+                {% elif p.categoria_deportiva == 'Running' %}
+                    <i class="bi bi-speedometer2"></i>
+                {% elif p.categoria_deportiva == 'Gimnasio' %}
+                    <i class="bi bi-heart-pulse-fill"></i>
+                {% elif p.categoria_deportiva == 'Tenis' %}
+                    <i class="bi bi-award-fill"></i>
+                {% else %}
+                    <i class="bi bi-bag-check-fill"></i>
+                {% endif %}
+            </div>
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-secondary">{{ p.categoria_deportiva }}</span>
+                    <small class="text-muted"><i class="bi bi-shield-check text-success"></i> {{ p.dias_garantia }}d garantía</small>
+                </div>
+                <h5 class="card-title fw-bold mb-1">{{ p.nombre_producto }}</h5>
+                <p class="small text-muted mb-3">Código: {{ p.codigo_barras }} • Disponibles: {{ p.cantidad }} u.</p>
+                <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                    <span class="fs-4 fw-bold text-dark">${{ p.precio }}</span>
+                    {% if request.session.rol == 'Cliente' %}
+                        <a href="{% url 'panel_cliente' %}?producto={{ p.id_producto }}#comprar" class="btn btn-success btn-sm fw-semibold px-3">
+                            <i class="bi bi-cart-plus me-1"></i>Comprar
+                        </a>
+                    {% elif request.session.rol %}
+                        <span class="badge bg-light text-dark border">En catálogo</span>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-dark btn-sm fw-semibold px-3">
+                            <i class="bi bi-cart-plus me-1"></i>Comprar
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-secondary text-center">No hay productos disponibles en esta categoría por el momento.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

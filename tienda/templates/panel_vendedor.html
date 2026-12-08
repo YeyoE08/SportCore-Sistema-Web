@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Punto de Venta | SportCore{% endblock %}
+
+{% block content %}
+<div class="alert alert-light border shadow-sm d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <strong>Turno asignado:</strong> {{ empleado.horario_asignado }}
+    </div>
+    <div>
+        <span class="badge bg-success fs-6">Puntos de desempeño: {{ empleado.puntos_empleado }} pts</span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark text-white fw-bold">Registrar Venta en Caja (POS)</div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'registrar_venta' %}">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Cliente</label>
+                        <select name="id_cliente" class="form-select form-select-sm" required>
+                            {% for c in clientes %}
+                            <option value="{{ c.id_cliente }}">{{ c.nombre }} ({{ c.puntos }} pts)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Producto</label>
+                        <select name="id_producto" class="form-select form-select-sm" required>
+                            {% for p in productos %}
+                            <option value="{{ p.id_producto }}">{{ p.nombre_producto }} — ${{ p.precio }} (Disp: {{ p.cantidad }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Cantidad</label>
+                            <input type="number" name="cantidad" value="1" min="1" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-8">
+                            <label class="form-label small fw-semibold">Cupón / Campaña</label>
+                            <select name="id_campana" class="form-select form-select-sm">
+                                <option value="">Sin cupón</option>
+                                {% for camp in campanas %}
+                                <option value="{{ camp.id_campana }}">{{ camp.codigo_cupon }} (-{{ camp.porcentaje_descuento }}% | {{ camp.puntos_requeridos }} pts)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-7">
+                            <label class="form-label small fw-semibold">Método de pago</label>
+                            <select name="tipo_pago" class="form-select form-select-sm">
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Tarjeta Contado">Tarjeta Contado</option>
+                                <option value="MSI">Meses Sin Intereses (MSI)</option>
+                                <option value="Puntos">Canje de Puntos</option>
+                            </select>
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label small fw-semibold">Plazo MSI</label>
+                            <select name="meses_msi" class="form-select form-select-sm">
+                                <option value="3">3 meses</option>
+                                <option value="6">6 meses</option>
+                                <option value="12">12 meses</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="facturacion_fiscal" id="factCheck">
+                        <label class="form-check-label small" for="factCheck">Requiere facturación fiscal</label>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 fw-semibold">Cobrar y Generar Ticket</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold">Catálogo Disponible en Tienda</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Stock</th>
+                            <th>Precio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in productos %}
+                        <tr>
+                            <td class="small text-muted">{{ p.codigo_barras }}</td>
+                            <td class="fw-semibold">{{ p.nombre_producto }}</td>
+                            <td class="small">{{ p.categoria_deportiva }}</td>
+                            <td><span class="badge bg-primary">{{ p.cantidad }}</span></td>
+                            <td class="fw-bold">${{ p.precio }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Últimos Tickets Emitidos</div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Folio</th>
+                            <th>Cliente</th>
+                            <th>Artículo</th>
+                            <th>Pago</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in ventas %}
+                        <tr>
+                            <td class="fw-semibold">{{ v.folio_ticket }}</td>
+                            <td class="small">{{ v.id_cliente.nombre }}</td>
+                            <td class="small">{{ v.id_producto.nombre_producto }} (x{{ v.cantidad }})</td>
+                            <td class="small">{{ v.tipo_pago }}</td>
+                            <td class="fw-bold text-success">${{ v.total }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

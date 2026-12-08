@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% block title %}Mi Cuenta | SportCore{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h5 class="fw-bold mb-1">Bienvenido, {{ cliente.nombre }}</h5>
+            <p class="small text-muted mb-0">
+                <strong>Intereses:</strong> {{ cliente.intereses_deportivos|default:"General" }} |
+                <strong>Tarjeta:</strong> {{ cliente.tarjeta_vinculada|default:"Sin vincular" }}
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{% url 'inicio' %}" class="btn btn-outline-dark btn-sm">Ver Catálogo Visual</a>
+            <span class="badge bg-warning text-dark fs-6 p-2">Saldo Lealtad: {{ cliente.puntos }} pts</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div id="comprar" class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-dark text-white fw-bold">Comprar en Tienda en Línea</div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'registrar_venta' %}">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Artículo deportivo</label>
+                        <select name="id_producto" class="form-select form-select-sm" required>
+                            {% for p in productos %}
+                            <option value="{{ p.id_producto }}" {% if p.id_producto|stringformat:"s" == producto_seleccionado %}selected{% endif %}>
+                                {{ p.nombre_producto }} — ${{ p.precio }} ({{ p.dias_garantia }}d garantía)
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Cantidad</label>
+                            <input type="number" name="cantidad" value="1" min="1" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-8">
+                            <label class="form-label small fw-semibold">Cupón promocional</label>
+                            <select name="id_campana" class="form-select form-select-sm">
+                                <option value="">Ninguno</option>
+                                {% for camp in campanas %}
+                                <option value="{{ camp.id_campana }}">{{ camp.codigo_cupon }} (-{{ camp.porcentaje_descuento }}% | req. {{ camp.puntos_requeridos }} pts)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-7">
+                            <label class="form-label small fw-semibold">Forma de pago</label>
+                            <select name="tipo_pago" class="form-select form-select-sm">
+                                <option value="Tarjeta Contado">Tarjeta Vinculada (Contado)</option>
+                                <option value="MSI">Meses Sin Intereses (MSI)</option>
+                                <option value="Puntos">Pagar con mis Puntos</option>
+                            </select>
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label small fw-semibold">Plazo MSI</label>
+                            <select name="meses_msi" class="form-select form-select-sm">
+                                <option value="3">3 meses</option>
+                                <option value="6">6 meses</option>
+                                <option value="12">12 meses</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="facturacion_fiscal" id="cliFact">
+                        <label class="form-check-label small" for="cliFact">Solicitar factura fiscal</label>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 fw-semibold">Confirmar Compra</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold">Solicitar Garantía o Devolución</div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'crear_garantia' %}">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Compra / Ticket</label>
+                        <select name="id_venta" class="form-select form-select-sm" required>
+                            {% for v in ventas %}
+                            <option value="{{ v.id_venta }}">{{ v.folio_ticket }} — {{ v.id_producto.nombre_producto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Tipo de trámite</label>
+                        <select name="tipo_tramite" class="form-select form-select-sm">
+                            <option value="Garantía">Garantía</option>
+                            <option value="Cambio físico">Cambio físico</option>
+                            <option value="Devolución">Devolución</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Motivo</label>
+                        <textarea name="motivo" rows="2" class="form-control form-control-sm" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-outline-dark btn-sm w-100">Enviar Solicitud</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Calificar Experiencia de Compra</div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'gestionar_reporte' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="nuevo">
+                    <input type="hidden" name="area_afectada" value="Tienda en Línea">
+                    <input type="hidden" name="tipo_reporte" value="Encuesta de satisfacción">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Calificación (1 a 5 estrellas)</label>
+                        <select name="calificacion" class="form-select form-select-sm">
+                            <option value="5">5 - Excelente</option>
+                            <option value="4">4 - Muy bueno</option>
+                            <option value="3">3 - Regular</option>
+                            <option value="2">2 - Malo</option>
+                            <option value="1">1 - Muy malo</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Comentario</label>
+                        <textarea name="descripcion" rows="2" class="form-control form-control-sm" placeholder="Cuéntanos tu experiencia..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Enviar Opinión</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold">Mis Planes a Meses Sin Intereses (MSI)</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Mensualidad</th>
+                            <th>Restantes</th>
+                            <th>Corte</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in planes_msi %}
+                        <tr>
+                            <td class="fw-semibold">{{ m.id_venta.folio_ticket }}</td>
+                            <td>${{ m.mensualidad }}</td>
+                            <td>{{ m.meses_restantes }} / {{ m.meses_totales }}</td>
+                            <td class="small">{{ m.fecha_limite }}</td>
+                            <td><span class="badge {% if m.estado == 'Liquidado' %}bg-success{% else %}bg-primary{% endif %}">{{ m.estado }}</span></td>
+                            <td>
+                                {% if m.meses_restantes > 0 %}
+                                <form method="POST" action="{% url 'abonar_msi' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="id_plan" value="{{ m.id_plan }}">
+                                    <button type="submit" class="btn btn-success btn-sm">Abonar Cuota</button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted small">Pagado</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted small py-3">Sin planes MSI activos.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold">Historial de Compras</div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Folio</th>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Pago</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in ventas %}
+                        <tr>
+                            <td class="fw-semibold">{{ v.folio_ticket }}</td>
+                            <td class="small">{{ v.id_producto.nombre_producto }}</td>
+                            <td>{{ v.cantidad }}</td>
+                            <td class="small">{{ v.tipo_pago }}</td>
+                            <td class="fw-bold text-success">${{ v.total }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Seguimiento de Garantías y Devoluciones</div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Trámite</th>
+                            <th>Motivo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for g in garantias %}
+                        <tr>
+                            <td class="fw-semibold">{{ g.id_venta.folio_ticket }}</td>
+                            <td class="small">{{ g.tipo_tramite }}</td>
+                            <td class="small">{{ g.motivo }}</td>
+                            <td><span class="badge bg-info text-dark">{{ g.estado }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}Panel Almacén | SportCore{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-dark text-white fw-bold">Alta de Nuevo Producto en Stock</div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'gestionar_stock' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="nuevo">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Código de barras</label>
+                        <input type="text" name="codigo_barras" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Nombre del producto</label>
+                        <input type="text" name="nombre_producto" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Categoría deportiva</label>
+                        <input type="text" name="categoria_deportiva" class="form-control form-control-sm" placeholder="Ej. Natación, Fútbol" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Cantidad</label>
+                            <input type="number" name="cantidad" value="10" min="0" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Precio ($)</label>
+                            <input type="number" step="0.01" name="precio" value="599.00" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Garantía (días)</label>
+                            <input type="number" name="dias_garantia" value="60" class="form-control form-control-sm" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Registrar Artículo</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Reportar Incidencia de Almacén</div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'gestionar_reporte' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="nuevo">
+                    <input type="hidden" name="area_afectada" value="Inventario / Stock">
+                    <input type="hidden" name="tipo_reporte" value="Alerta de seguridad">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Descripción de merma o stock bajo</label>
+                        <textarea name="descripcion" rows="2" class="form-control form-control-sm" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold">Enviar Alerta</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold">Inventario Físico y Reabastecimiento</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Existencias</th>
+                            <th>Estado</th>
+                            <th>Surtir</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in productos %}
+                        <tr class="{% if p.cantidad <= 5 %}table-danger{% endif %}">
+                            <td class="small">{{ p.codigo_barras }}</td>
+                            <td class="fw-semibold">{{ p.nombre_producto }}</td>
+                            <td class="small">{{ p.categoria_deportiva }}</td>
+                            <td class="fw-bold">{{ p.cantidad }} u.</td>
+                            <td><span class="badge {% if p.estado == 'Disponible' %}bg-success{% else %}bg-danger{% endif %}">{{ p.estado }}</span></td>
+                            <td>
+                                <form method="POST" action="{% url 'gestionar_stock' %}" class="d-flex gap-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="accion" value="reabastecer">
+                                    <input type="hidden" name="id_producto" value="{{ p.id_producto }}">
+                                    <input type="number" name="cantidad_agregar" value="10" min="1" class="form-control form-control-sm" style="width: 70px;">
+                                    <button type="submit" class="btn btn-dark btn-sm">+Surtir</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Recepción Física de Cambios y Garantías</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Producto</th>
+                            <th>Trámite</th>
+                            <th>Estado</th>
+                            <th>Confirmar Entrega</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for g in garantias %}
+                        <tr>
+                            <td class="fw-semibold">{{ g.id_venta.folio_ticket }}</td>
+                            <td class="small">{{ g.id_venta.id_producto.nombre_producto }}</td>
+                            <td class="small">{{ g.tipo_tramite }}</td>
+                            <td><span class="badge bg-secondary">{{ g.estado }}</span></td>
+                            <td>
+                                <form method="POST" action="{% url 'actualizar_garantia' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="id_solicitud" value="{{ g.id_solicitud }}">
+                                    <input type="hidden" name="estado" value="Concluida">
+                                    <button type="submit" class="btn btn-outline-success btn-sm">Marcar Concluida</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
