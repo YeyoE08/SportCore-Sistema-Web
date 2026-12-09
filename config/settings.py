@@ -25,10 +25,11 @@ SECRET_KEY = 'django-insecure-2*koifhdtzqpogvjfepzcl)nuarnz6(@7))ggxm$@yu+nb_72^
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
-
-# Application definition
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.devtunnels.ms',
+]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
